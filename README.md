@@ -1,6 +1,6 @@
 ![OceanLens • Fishing activity and marine weather in Sri Lanka’s EEZ. The map shows 16 offshore weather locations, with Matara south highlighted.](docs/media/oceanlens.svg)
 
-[![CI status](https://github.com/madhusanka77/OceanLens-Platform/actions/workflows/oceanlens.yml/badge.svg?branch=main)](https://github.com/madhusanka77/OceanLens-Platform/actions/workflows/oceanlens.yml) [Try the demo](#try-the-demo) · [Forecast results](#forecast-results) · [Architecture](#architecture) · [API](docs/api.md) · [User guide](docs/guide.md)
+[![CI status](https://github.com/madhusanka77/OceanLens-Platform/actions/workflows/oceanlens.yml/badge.svg?branch=main)](https://github.com/madhusanka77/OceanLens-Platform/actions/workflows/oceanlens.yml) **[Live Demo](https://ocean-lens-platform.vercel.app/)** · [Run locally](#run-the-demo-locally) · [Forecast results](#forecast-results) · [Architecture](#architecture) · [API](docs/api.md) · [User guide](docs/guide.md)
 
 **OceanLens** maps apparent fishing activity in Sri Lanka’s exclusive economic zone (EEZ). Select an area to see which vessels recorded the most apparent fishing hours, compare daily activity with wave height and wind, or test how well yesterday’s activity predicts today’s total.
 
@@ -11,6 +11,18 @@
 [Powered by Global Fishing Watch.](https://globalfishingwatch.org/) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · Weather from [Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## Try the demo
+
+[Open OceanLens in your browser](https://ocean-lens-platform.vercel.app/) to explore 10 sample fishing events from January 2025 and marine weather estimates for 16 offshore locations. The read-only demo needs no sign-in or installation.
+
+### Explore January 2025
+
+1. **Overview** shows 10 events and **31.73 event hours**. These are the first 10 of 2,543 matching events. Days without sample records have unknown activity.
+2. **Event explorer** shows an event that started on December 31. Only the hours after midnight UTC count toward January. Use **Select area** on the activity map to narrow the list.
+3. **Marine weather** → **Matara south** → **Wave height** shows a January average of **1.52 m**. Change the fishing radius to see which events fall nearby. The small sample cannot establish a weather effect.
+
+For monthly trends, seasonal comparisons and model training, [run the database stack](#run-the-database-stack) and load complete months.
+
+### Run the demo locally
 
 The demo runs locally with **Python 3.11 or 3.12**. It includes the compiled dashboard, a fishing sample and daily weather estimates for 16 offshore locations in 2025. You only need an internet connection to download the project and install dependencies. The demo runs without Docker, Node.js or an API key.
 
@@ -36,14 +48,6 @@ python -m backend.serve
 </details>
 
 Open the sample URL printed in the terminal, usually [127.0.0.1:8003/#sample](http://127.0.0.1:8003/#sample). This development server has no login. Keep it on your computer and press **Ctrl+C** to stop it.
-
-### Explore January 2025
-
-1. **Overview** shows 10 events and **31.73 event hours**. These are the first 10 of 2,543 matching events. Days without sample records have unknown activity.
-2. **Event explorer** shows an event that started on December 31. Only the hours after midnight UTC count toward January. Use **Select area** on the activity map to narrow the list.
-3. **Marine weather** → **Matara south** → **Wave height** shows a January average of **1.52 m**. Change the fishing radius to see which events fall nearby. The small sample cannot establish a weather effect.
-
-For monthly trends, seasonal comparisons, vessel rankings and model training, [run the database stack](#run-the-database-stack) and load complete months.
 
 ## Forecast results
 
