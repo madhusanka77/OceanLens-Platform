@@ -1,0 +1,98 @@
+name: OceanLens CI and image delivery
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish both tested images to GHCR from main
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: oceanlens-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify release and local services
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check tracked files for private data
+        run: python -m tools.release_check
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test and build the dashboard
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+      - name: Run API and model tests
+        run: |
+          python -m pip install --only-binary=:all: -r deploy/requirements-linux.txt
+          python -m unittest -q
+          python -m tools.export_api --check
+      - name: Build and check the local stack
+        env:
+          OCEANLENS_RUNNER: ${{ runner.environment }}
+        run: |
+          python -m deploy.stack start --ci
+          python -m deploy.smoke
+          python -m deploy.stack status
+      - name: Stop local services
+        if: always()
+        run: |
+          if test -f .env.postgis; then
+            docker compose -p oceanlens --env-file .env.postgis -f compose.yaml -f compose.stack.yaml down
+          fi
+      - name: Save tested images for a requested delivery
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        run: docker save oceanlens-api:0.10.0 oceanlens-web:0.10.0 | gzip -1 > "$RUNNER_TEMP/oceanlens.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        with:
+          name: tested-images
+          path: ${{ runner.temp }}/oceanlens.tar.gz
+          retention-days: 1
+
+  deliver:
+    name: Publish verified images to GHCR
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      packages: write # Only the manual delivery job uploads images to GHCR.
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tested-images
+      - run: docker load --input oceanlens.tar.gz
+      - name: Push tested commit to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for part in api web; do
+            tag="$prefix-$part:$GITHUB_SHA"
+            docker tag "oceanlens-$part:0.10.0" "$tag"
+            docker push "$tag"
+          done
+          echo "Local install from this checkout: python -m deploy.stack start --release $prefix:$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

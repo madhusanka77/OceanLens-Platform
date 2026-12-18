@@ -1,0 +1,55 @@
+version: "3.8"
+x-app: &app
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=128m
+  cap_drop: ["ALL"]
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "8m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *app
+    image: "${OCEANLENS_API_IMAGE:-oceanlens-api:0.10.0}"
+    build:
+      context: .
+      target: api
+    user: "${OCEANLENS_UID:-10001}:${OCEANLENS_GID:-10001}"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      OCEANLENS_STACK: "1"
+      OCEANLENS_READ_ONLY: "${OCEANLENS_READ_ONLY:-0}"
+    volumes:
+      - ./.oceanlens-private/runtime.env:/run/oceanlens/runtime.env:ro
+      - ./.env:/run/oceanlens/provider.env:ro
+      - ./.oceanlens-ml:/app/.oceanlens-ml
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready',timeout=4).close()"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 12s
+  web:
+    <<: *app
+    image: "${OCEANLENS_WEB_IMAGE:-oceanlens-web:0.10.0}"
+    build:
+      context: .
+      target: web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OCEANLENS_PORT:-8090}:8080"
+    healthcheck:
+      test: ["CMD", "nginx", "-e", "stderr", "-t"]
+      interval: 30s
+      timeout: 6s
+      retries: 3

@@ -1,0 +1,356 @@
+.ml,
+.ml-stack {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.ml {
+  margin-top: 24px;
+}
+.ml .panelhead {
+  height: auto;
+  min-height: 60px;
+  padding: 12px 19px;
+  flex-wrap: wrap;
+}
+.ml .panelhead select {
+  font-size: 12px;
+  height: 33px;
+}
+.ml p {
+  padding: 0 19px 17px;
+  color: var(--light);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.ml .ml-credit {
+  padding: 0;
+  font-size: 12px;
+}
+.ml b {
+  font-weight: 570;
+}
+.ml-top,
+.ml-top > div,
+.ml-caption,
+.ml-chart > div:first-child,
+.ml-axis {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ml-top,
+.ml-caption,
+.ml-axis {
+  justify-content: space-between;
+}
+.ml-top > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.ml-top b {
+  font-size: 17px;
+}
+.ml-caption {
+  font-size: 12px;
+  color: var(--light);
+}
+.ml-caption b,
+.ml-mint {
+  color: var(--aqua);
+}
+.ml-blue {
+  color: #85baff;
+}
+.ml-intro {
+  background: radial-gradient(ellipse at 50% 0%, #123e4c, #0d1c2c 80%);
+  text-align: center;
+  padding: clamp(25px, 5vw, 75px) 18px;
+}
+.ml-intro h2 {
+  font-size: clamp(19px, 2vw, 26px);
+  margin: 14px auto;
+  max-width: 570px;
+}
+.ml-intro > svg.lucide {
+  width: 50px;
+  height: 50px;
+  color: var(--aqua);
+}
+.ml-intro p {
+  max-width: 600px;
+  margin: auto;
+  font-size: 14px;
+}
+.ml-intro p.warning {
+  color: #ffc07b;
+}
+.ml-split,
+.ml-stats,
+.ml-pair,
+.ml-focus {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ml-split {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 680px;
+  margin: 15px auto 32px;
+}
+.ml-split > div {
+  padding: 17px 8px;
+  border-radius: 10px;
+  background: #071827ad;
+  border-top: 3px solid var(--aqua);
+}
+.ml-split > div:nth-child(2) {
+  border-color: #88bfff;
+}
+.ml-split > div:nth-child(3) {
+  border-color: #b699ff;
+}
+.ml-split small {
+  display: block;
+  margin-top: 5px;
+}
+.ml-stats > div {
+  padding: 17px 20px;
+  border-top: 2px solid var(--aqua);
+}
+.ml-stats > div:nth-child(2) {
+  border-color: #81aeff;
+}
+.ml-stats > div:nth-child(3) {
+  border-color: #b699ff;
+}
+.ml-stats > div:nth-child(4) {
+  border-color: #ffc07b;
+}
+.ml-stats strong {
+  display: block;
+  font-weight: 640;
+  font-size: clamp(21px, 2vw, 30px);
+  margin: 4px 0;
+  letter-spacing: -1px;
+}
+.ml-pair {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+.ml-focus {
+  background: #102337;
+  gap: 14px;
+  padding: 15px 19px;
+  margin-top: auto;
+}
+.ml-focus b {
+  display: block;
+  margin-top: 4px;
+}
+.ml-pair > .panel,
+.ml-stack > .panel {
+  display: flex;
+  flex-direction: column;
+}
+.ml td,
+.ml th {
+  padding: 0 13px;
+  font-size: 12px;
+  text-align: right;
+}
+.ml td:first-child,
+.ml th:first-child {
+  text-align: left;
+  padding-left: 19px;
+}
+.ml td:last-child,
+.ml th:last-child {
+  padding-right: 19px;
+  color: var(--light);
+}
+.ml-current td,
+.ml-current td:last-child {
+  background: #10363f;
+  color: var(--aqua);
+}
+.ml .scroll + p {
+  padding-top: 16px;
+}
+.ml-chart {
+  margin: 0 20px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.ml-chart > div:first-child {
+  font-size: 12px;
+  gap: 16px;
+}
+.ml-chart > div:first-child small {
+  margin-left: auto;
+}
+.ml-plot {
+  margin: 18px 4px 10px 45px;
+  position: relative;
+  min-height: 168px;
+  flex: 1;
+  cursor: crosshair;
+}
+.ml-plot > span {
+  position: absolute;
+  border-top: 1px dashed #2a4052;
+  width: 100%;
+}
+.ml-plot > span small {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -10px;
+  font-size: 11px;
+}
+.ml-plot svg {
+  position: absolute;
+  overflow: visible;
+}
+.ml-plot i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  transform: translate(-50%, -50%);
+}
+.ml-axis,
+.ml-chart input {
+  margin-left: 45px;
+}
+.ml-chart input {
+  appearance: auto;
+  accent-color: var(--aqua);
+  height: 17px;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 5px;
+}
+.ml-map {
+  position: relative;
+  height: 325px;
+  flex: 1;
+  min-height: 295px;
+  overflow: hidden;
+  border-block: 1px solid var(--edge);
+  margin-bottom: 13px;
+  background: #071827;
+}
+.ml-map > .gl {
+  position: absolute;
+  inset: 0;
+}
+.ml-map > button,
+.ml-map > small,
+.ml-map > p {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  font-size: 11px;
+  background: #0b1a2ae0;
+  height: auto;
+  border-radius: 7px;
+  padding: 7px;
+}
+.ml-map > button {
+  top: 12px;
+  bottom: auto;
+}
+.ml-map small i {
+  display: inline-block;
+  width: 70px;
+  height: 7px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #1872af, #16c9d9, #4beab2, #f6d368, #ff744c);
+}
+.ml-cells tr {
+  cursor: default;
+}
+.ml-cells .ml-focus,
+.ml-stack .ml-focus {
+  grid-template-columns: 1fr 1fr;
+}
+.ml-stack .ml-focus {
+  margin: 0 17px 12px;
+  border-radius: 10px;
+}
+.ml-stack {
+  grid-template-rows: auto 1fr;
+}
+.ml-bars {
+  padding: 0 19px 14px;
+  display: grid;
+  gap: 12px;
+}
+.ml-bars > div {
+  display: grid;
+  grid-template-columns: minmax(118px, 1fr) 1.15fr 76px;
+  align-items: center;
+  gap: 8px;
+}
+.ml-bars b {
+  text-align: right;
+  font-size: 12px;
+}
+.ml-bars > div > div,
+.ml-bars i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: #203449;
+}
+.ml-bars i {
+  background: linear-gradient(90deg, #1c98b3, #43e2cd);
+}
+.ml-outliers .scroll {
+  max-height: 310px;
+}
+.ml-notes summary {
+  cursor: pointer;
+  padding: 17px 19px;
+}
+@media (max-width: 1260px) {
+  .ml-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ml-map {
+    min-height: 380px;
+  }
+}
+@media (max-width: 780px) {
+  .ml-stats,
+  .ml-focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ml-stats > div {
+    padding: 14px;
+  }
+  .ml-split {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .ml-split small {
+    font-size: 11px;
+  }
+  .ml-intro p {
+    padding: 0 0 12px;
+  }
+  .ml-bars > div {
+    grid-template-columns: minmax(105px, 1.2fr) 1fr 66px;
+  }
+  .ml-map {
+    min-height: 300px;
+  }
+  .ml-chart {
+    margin: 0 15px 10px;
+  }
+  .ml-axis small {
+    font-size: 10px;
+  }
+}

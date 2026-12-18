@@ -1,0 +1,511 @@
+.marine {
+  --ocean: #78dccc;
+}
+.sea-toolbar,
+.sea-toolbar label,
+.sea-key,
+.sea-counts,
+.sea-stat,
+.sea-controls,
+.sea-scale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sea-toolbar {
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.sea-toolbar > svg {
+  color: var(--aqua);
+}
+.sea-toolbar label,
+.sea-time {
+  color: var(--light);
+  font-size: 13px;
+}
+.sea-toolbar label {
+  margin-left: 12px;
+}
+.sea-time {
+  margin-left: auto;
+}
+.sea-card {
+  height: auto;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 20px;
+  gap: 5px;
+  position: relative;
+  white-space: normal;
+}
+.sea-card[aria-pressed='true'] {
+  border-color: var(--tone);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--tone) 11%, var(--panel)),
+    var(--panel)
+  );
+}
+.sea-card[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  background: var(--tone);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--tone);
+}
+.sea-card > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 550;
+  font-size: 13px;
+  color: #d5e6f5;
+}
+.sea-card svg {
+  color: var(--tone);
+}
+.sea-card strong {
+  font-weight: 630;
+  font-size: clamp(25px, 2.1vw, 31px);
+  letter-spacing: -0.9px;
+}
+.sea-card strong small {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.sea-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(410px, 1fr);
+  gap: var(--gap);
+}
+.sea-map,
+.sea-chart,
+.sea-comp {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sea-comp {
+  gap: var(--gap);
+}
+.sea-stage {
+  position: relative;
+  flex: 1;
+  min-height: clamp(445px, 32vw, 610px);
+  isolation: isolate;
+  overflow: hidden;
+  background: #081d30;
+  border-block: 1px solid var(--edge);
+}
+.sea-stage .gl {
+  font-family: inherit;
+}
+.sea-zoom {
+  display: grid;
+  gap: 6px;
+  position: absolute;
+  top: 11px;
+  right: 11px;
+}
+.sea-zoom button {
+  background: #0c1b2eef;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border-color: #345069;
+}
+button.sea-pin {
+  position: absolute;
+  width: auto;
+  border: 1.5px solid var(--pin);
+  background: #08192fef;
+  color: var(--pin);
+  height: 26px;
+  border-radius: 7px;
+  font-size: 11px;
+  gap: 3px;
+  padding: 0 5px;
+  font-weight: 640;
+  box-shadow: 0 2px 7px #03091388;
+}
+button.sea-pin span {
+  font-size: 15px;
+  line-height: 1;
+}
+button.sea-pin:is(.selected, :hover, :focus-visible) {
+  z-index: 2;
+  color: #041524;
+  background: var(--pin);
+  box-shadow:
+    0 0 0 3px #f8feffbf,
+    0 2px 12px #030913cc;
+}
+.sea-scale {
+  position: absolute;
+  bottom: 24px;
+  left: 12px;
+  background: #09192de6;
+  padding: 6px 9px;
+  gap: 6px;
+  border-radius: 7px;
+  font-size: 11px;
+  pointer-events: none;
+}
+.sea-scale i {
+  width: 75px;
+  height: 6px;
+  background: linear-gradient(90deg, #689bff, #59c8fd, #46e0cb, #addd8d, #ffcd75, #ff926b);
+  border-radius: 4px;
+}
+.sea-credit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #061727c9;
+  padding: 2px 8px;
+  font-size: 10px;
+  text-align: right;
+  color: var(--light);
+}
+.sea-controls {
+  padding: 12px 16px;
+  gap: 6px;
+}
+.sea-controls button {
+  font-size: 12px;
+  height: 30px;
+}
+.sea-controls button[aria-pressed='true'] {
+  color: var(--aqua);
+  background: #113738;
+  border-color: #215355;
+}
+.sea-controls input {
+  appearance: auto;
+  accent-color: var(--aqua);
+  padding: 0;
+  flex: 1;
+  min-width: 40px;
+  cursor: pointer;
+  height: 20px;
+}
+.sea-controls .link {
+  width: 49px;
+}
+.sea-counts {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+}
+.sea-counts div {
+  margin-right: auto;
+}
+.sea-counts h2 {
+  font-size: 20px;
+  margin-top: 4px;
+}
+.sea-counts span {
+  display: grid;
+  text-align: right;
+  padding-left: 18px;
+}
+.sea-counts b {
+  font-size: 21px;
+  font-weight: 580;
+}
+.sea-counts span:last-child b {
+  color: var(--aqua);
+}
+.sea-chart {
+  flex: 1;
+}
+.sea-key {
+  margin: 0 20px 10px;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #96c7f7;
+}
+.sea-plot {
+  flex: 1;
+  min-height: 182px;
+  position: relative;
+  cursor: crosshair;
+  margin: 24px 56px 46px;
+  touch-action: pan-y;
+}
+.sea-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sea-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #2b4458;
+  pointer-events: none;
+}
+.sea-line span,
+.sea-plot > small {
+  color: #9eb4c9;
+  font-size: 11px;
+  position: absolute;
+  white-space: nowrap;
+}
+.sea-line span {
+  top: -8px;
+  right: calc(100% + 8px);
+}
+.sea-line span + span {
+  left: calc(100% + 8px);
+  right: auto;
+}
+.sea-plot > small {
+  top: calc(100% + 9px);
+  transform: translateX(-50%);
+}
+.sea-point,
+.sea-line-x {
+  position: absolute;
+  pointer-events: none;
+}
+.sea-point {
+  border: 1px solid #061522;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+  z-index: 1;
+}
+.sea-line-x {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #ffffff77;
+}
+.sea-tip {
+  position: absolute;
+  top: 3px;
+  width: 129px;
+  background: #071725f2;
+  z-index: 2;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #cbe7fc;
+  display: grid;
+  font-size: 12px;
+  border: 1px solid #305670;
+  pointer-events: none;
+}
+.sea-stat {
+  margin: 0 19px 19px;
+  background: #0a1726;
+  border: 1px solid #20344a;
+  border-radius: 10px;
+  padding: 13px 16px;
+  gap: 18px;
+}
+.sea-stat small {
+  display: block;
+  white-space: nowrap;
+}
+.sea-stat b {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--aqua);
+}
+.sea-stat p,
+.sea-help,
+.sea-notes {
+  font-size: 12px;
+  color: var(--light);
+  line-height: 1.65;
+}
+.sea-help,
+.sea-notes {
+  margin: 14px 0;
+}
+.sea-notes summary {
+  cursor: pointer;
+  color: var(--aqua);
+  margin-top: 8px;
+}
+.sea-notes details p {
+  margin-top: 8px;
+  max-width: 1100px;
+}
+.daily-sea td button {
+  color: var(--aqua);
+}
+.daily-sea .day-on {
+  background: #133848;
+}
+@media (max-width: 1150px) {
+  .sea-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sea-toolbar label {
+    margin-left: 0;
+  }
+  .sea-toolbar > small {
+    display: none;
+  }
+  .sea-counts {
+    padding: 14px;
+  }
+  .sea-counts span {
+    padding-left: 5px;
+  }
+  .sea-card {
+    padding: 13px;
+  }
+  .sea-card[aria-pressed='true']:after {
+    display: none;
+  }
+  .sea-stage .geo-label.water {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .sea-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sea-stage {
+    min-height: 480px;
+  }
+  .sea-plot {
+    min-height: 220px;
+  }
+  .sea-toolbar > small {
+    display: inline;
+  }
+}
+@media (max-width: 640px) {
+  .sea-toolbar {
+    gap: 8px;
+  }
+  .sea-toolbar label {
+    margin-right: auto;
+    font-size: 12px;
+  }
+  .sea-toolbar > small {
+    margin-left: auto;
+    font-size: 11px;
+  }
+  .sea-toolbar > svg {
+    display: none;
+  }
+  .sea-toolbar select,
+  .sea-toolbar .primary {
+    font-size: 12px;
+  }
+  .sea-time {
+    order: 5;
+    width: 100%;
+    margin-top: 5px;
+  }
+  .sea-card > span {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .sea-card > small {
+    font-size: 11px;
+  }
+  .sea-card {
+    padding: 11px;
+  }
+  .sea-card strong {
+    font-size: 21px;
+  }
+  .sea-stage {
+    min-height: 445px;
+  }
+  button.sea-pin {
+    padding: 0 3px;
+    gap: 1px;
+    font-size: 10px;
+    height: 23px;
+  }
+  button.sea-pin span {
+    font-size: 12px;
+  }
+  .sea-zoom {
+    right: 4px;
+    top: 5px;
+    gap: 4px;
+  }
+  .sea-zoom button {
+    width: 27px;
+    height: 27px;
+  }
+  .sea-scale {
+    bottom: 20px;
+    left: 4px;
+  }
+  .sea-controls {
+    padding: 10px 8px;
+    gap: 2px;
+  }
+  .sea-controls button {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .sea-counts div {
+    width: 100%;
+  }
+  .sea-counts span {
+    padding: 0;
+    text-align: left;
+  }
+  .sea-counts h2 {
+    font-size: 17px;
+  }
+  .sea-counts b {
+    font-size: 19px;
+  }
+  .sea-stat {
+    margin: 0 10px 10px;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 11px;
+  }
+  .sea-stat div {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .sea-plot {
+    margin: 17px 40px 40px;
+    min-height: 190px;
+  }
+  .sea-line span,
+  .sea-plot > small {
+    font-size: 10px;
+  }
+  .sea-key {
+    gap: 8px;
+    font-size: 11px;
+    margin: 0 12px 10px;
+  }
+  .marine .panelhead {
+    padding: 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 51px;
+    height: auto;
+  }
+  .sea-chart .switch button {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}

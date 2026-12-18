@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="594" viewBox="0 0 1152 594" role="img" aria-labelledby="title desc">
+<title id="title">OceanLens local Docker architecture</title>
+<desc id="desc">The browser calls Nginx on the loopback interface. Nginx serves the React bundle and forwards calls to FastAPI. FastAPI can request Global Fishing Watch data. It reads bundled sample and marine files, stores snapshots in PostGIS and saves machine learning reports to a local directory.</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 8 8" orient="auto-start-reverse" refX="7" refY="4" markerWidth="7" markerHeight="7"><path d="M0 0 8 4 0 8z" fill="#52dbcc"/></marker>
+  <style>
+    text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#eef7ff} .h{font-size:29px;font-weight:bold}
+    .label{font-size:14px;letter-spacing:2px;font-weight:bold;fill:#59e6d6}.name{font-size:21px;font-weight:bold}
+    .sub{font-size:16px;fill:#b1c8dc}.box{fill:#102333;stroke:#335064;stroke-width:1.4}
+    .wire{fill:none;stroke:#52dbcc;stroke-width:2;marker-end:url(#arr)}.both{marker-start:url(#arr)}
+  </style>
+</defs>
+<rect width="1152" height="594" rx="18" fill="#071420"/>
+<text x="36" y="53" class="h">How OceanLens serves a local dashboard</text>
+<text x="36" y="86" class="sub">Arrows show the direction of requests and file access. The default web port is 8090.</text>
+<rect x="295" y="117" width="558" height="439" rx="17" fill="#0b1c2a" stroke="#49728b" stroke-dasharray="6 6"/>
+<text x="321" y="150" class="label">DOCKER COMPOSE</text>
+<rect x="34" y="177" width="212" height="115" rx="12" class="box"/>
+<text x="55" y="210" class="name">Browser</text>
+<text x="55" y="239" class="sub">127.0.0.1</text>
+<text x="55" y="264" class="sub">Local sign-in</text>
+<rect x="320" y="177" width="216" height="115" rx="12" class="box"/>
+<text x="341" y="210" class="name">Nginx</text>
+<text x="341" y="239" class="sub">React + MapLibre</text>
+<text x="341" y="264" class="sub">Proxy and rate limits</text>
+<rect x="607" y="177" width="220" height="115" rx="12" fill="#0b343c" stroke="#49d8c6" stroke-width="1.6"/>
+<text x="629" y="210" class="name">FastAPI</text>
+<text x="629" y="239" class="sub">Auth and queries</text>
+<text x="629" y="264" class="sub">Sync and ML jobs</text>
+<rect x="903" y="177" width="216" height="115" rx="12" class="box"/>
+<text x="923" y="208" class="name" style="font-size:19px">Global Fishing</text><text x="923" y="232" class="name" style="font-size:19px">Watch API</text>
+<text x="923" y="263" class="sub">Optional live data</text>
+<path class="wire" d="M246 233H318"/><path class="wire" d="M536 233H605"/><path class="wire" stroke-dasharray="6 4" d="M827 233H901"/>
+<text x="283" y="218" class="sub" text-anchor="middle">8090</text><text x="572" y="218" class="sub" text-anchor="middle">8000</text><text x="865" y="218" class="sub" text-anchor="middle">TLS</text>
+<path class="wire" d="M660 292V344H428V402"/>
+<path class="wire both" d="M717 294V402"/>
+<path class="wire both" d="M777 294V344H1011V402"/>
+<text x="450" y="333" class="sub">Read</text>
+<text x="732" y="375" class="sub">SQL</text>
+<text x="917" y="333" class="sub">JSON</text>
+<rect x="320" y="404" width="216" height="120" rx="12" class="box"/>
+<text x="341" y="436" class="name">Bundled files</text>
+<text x="341" y="464" class="sub">10 sample events</text>
+<text x="341" y="489" class="sub">Open-Meteo snapshot</text>
+<rect x="607" y="404" width="220" height="120" rx="12" class="box"/>
+<text x="629" y="436" class="name">PostgreSQL 16</text>
+<text x="629" y="464" class="sub">PostGIS points</text>
+<text x="629" y="489" class="sub">Monthly snapshots</text>
+<rect x="903" y="404" width="216" height="120" rx="12" class="box"/>
+<text x="923" y="436" class="name">Local reports</text>
+<text x="923" y="464" class="sub">.oceanlens-ml</text>
+<text x="923" y="489" class="sub">Validation results</text>
+<text x="36" y="428" class="label">DATA BOUNDARY</text>
+<text x="36" y="461" class="sub">The token stays on</text>
+<text x="36" y="486" class="sub">the API side. Only</text>
+<text x="36" y="511" class="sub">live queries and sync</text>
+<text x="36" y="536" class="sub">use provider quota.</text>
+</svg>

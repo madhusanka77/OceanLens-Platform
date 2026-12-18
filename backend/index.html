@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OceanLens · Sri Lanka</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061724;color:#e9f6fa;font:15px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:20px 4%}header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #214052;padding-bottom:16px}strong{font-size:23px;letter-spacing:-.8px}a,em,strong span{color:#5de2d2;font-style:normal}a{text-underline-offset:4px}h1{font-size:clamp(25px,4vw,36px);margin:24px 0 0;letter-spacing:-1px}p,small,footer{color:#a7bfce;margin:4px 0 16px}button,select{font:inherit;background:#102d41;color:inherit;border:1px solid #345468;border-radius:7px;padding:7px 13px;cursor:pointer}button:hover,select:hover{border-color:#5de2d2}button:disabled{opacity:.4;cursor:default}.stats,.panes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}article{padding:16px 20px;background:#0c2333;border:1px solid #203e50;border-radius:12px;min-width:0}b{font-size:29px;display:block;font-variant-numeric:tabular-nums}.panes{grid-template-columns:1fr 1fr}h2{font-size:16px;margin:0 0 8px}canvas{width:100%;display:block;aspect-ratio:1}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #203e50}td:last-child,th:last-child{text-align:right}th{color:#a7bfce}tbody tr{cursor:pointer}tbody tr.active{background:#184752;color:#87f6e1}footer{font-size:13px}#err{color:#ffbea2}#err:empty{display:none}#note{font-size:13px;margin:10px 0 0}#label{color:#a7bfce;font-size:13px}#pager{margin-top:14px}#pager button{font-size:13px}
+@media(max-width:760px){.panes{grid-template-columns:1fr}.stats{gap:6px}article{padding:12px}.stats article{padding:10px 7px;font-size:12px}b{font-size:20px}.stats small{display:block;min-height:32px;margin:0;font-size:11px}table{font-size:12px}}
+</style>
+<main><header><strong>Ocean<span>Lens</span></strong><nav><a href="/docs">API docs</a><select id="mode" aria-label="Data source"><option value="sample">Saved sample</option><option value="live">Live API</option><option value="database">Database</option></select></nav></header>
+<h1>Sri Lanka · Apparent fishing</h1><p>January 2025 (UTC) · Exclusive Economic Zone 8346</p>
+<p id="err" role="alert"></p><div id="results" hidden>
+<div class="stats"><article><small>Matching events</small><b id="total"></b></article><article><small><span id="vl">Vessels on page</span></small><b id="count"></b></article><article><small><span id="hl">Event hours on page</span></small><b id="hours"></b></article></div>
+<p id="stamp" hidden></p><div class="panes"><article><h2>Event positions</h2><canvas width="940" height="940" aria-label="Map of the Sri Lankan exclusive economic zone and returned event positions"></canvas><em id="point"></em></article>
+<article><div class="bar"><h2>Events</h2><span id="label"></span></div><table><thead><tr><th>Vessel</th><th>Start (UTC)</th><th>Hours</th></tr></thead><tbody></tbody></table>
+<div class="bar" id="pager"><button id="prev">Previous</button><button id="next">Next</button></div><p id="note">Hours include only the portion of each event in January. Positions are estimates, not vessel tracks.</p></article></div>
+</div><footer><a href="https://globalfishingwatch.org/">Powered by Global Fishing Watch.</a><span>Filtered events and EEZ boundary · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span></footer></main>
+<script>
+const $=s=>document.querySelector(s), ctx=$('canvas').getContext('2d');
+let area,data,selected=0,historyOffsets=[];
+async function get(url){const r=await fetch(url),j=await r.json();if(!r.ok)throw Error(j.detail||r.status);return j}
+const xy=(lon,lat)=>[465+(lon-81.13)*96,470-(lat-7)*96];
+function draw(i){
+ selected=i;ctx.clearRect(0,0,940,940);ctx.lineWidth=1;ctx.strokeStyle='#204254';ctx.fillStyle='#85a8bc';ctx.font='22px system-ui';
+ for(let t=0;t<5;t++){let x=xy(77+2*t,7)[0],y=xy(81,3+t*2)[1];ctx.beginPath();ctx.moveTo(x,40);ctx.lineTo(x,900);ctx.moveTo(52,y);ctx.lineTo(910,y);ctx.stroke();ctx.fillText(77+2*t+'°E',x-14,930);ctx.fillText(3+t*2+'°N',0,y+6)}
+ ctx.beginPath();for(const polygon of area.coordinates)for(const ring of polygon){ring.forEach(([lo,la],n)=>n?ctx.lineTo(...xy(lo,la)):ctx.moveTo(...xy(lo,la)));ctx.closePath()}
+ ctx.fillStyle='#103e53';ctx.fill('evenodd');ctx.strokeStyle='#429ca8';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#b7cdd6';ctx.font='21px system-ui';ctx.fillText('Sri Lanka',360,425);
+ data.events.forEach(({position:p},k)=>{const [x,y]=xy(p.lon,p.lat);ctx.beginPath();ctx.arc(x,y,k===i?15:9,0,Math.PI*2);ctx.fillStyle=k===i?'#ffc375':'#64f3d8';ctx.fill()});
+ const e=data.events[i];$('#point').textContent=e?e.name+' · '+e.position.lat+'°N, '+e.position.lon+'°E':'No events';
+ document.querySelectorAll('tbody tr').forEach((r,k)=>r.classList.toggle('active',k===i))
+}
+async function load(offset){
+ $('#results').hidden=true;$('#mode').disabled=true;$('#err').textContent='Loading…';
+ try{
+ if(!area)area=(await get('/api/region')).features[0].geometry;
+ data=await get('/api/events?source='+$('#mode').value+'&offset='+offset);
+ $('#total').textContent=data.total_matching_events.toLocaleString('en-US');
+ const m=data.month;
+ $('#count').textContent=(m?.vessels??data.page_vessels).toLocaleString('en-US');
+ $('#hours').textContent=(m?.event_hours??data.page_event_hours).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('#vl').textContent=m?'Vessels in January':'Vessels on page';
+ $('#hl').textContent=m?'January event hours':'Event hours on page';
+ $('#stamp').hidden=!m;
+ $('#stamp').textContent=m?'Saved '+new Date(m.synced_at).toLocaleString()+' · Monthly totals above. Map and table show the current page.':'';
+
+ $('#label').textContent=data.returned?(offset+1)+'–'+(offset+data.returned)+' of '+data.total_matching_events:'No matches';
+ $('tbody').replaceChildren();data.events.forEach((e,i)=>{const r=$('tbody').insertRow();r.tabIndex=0;r.onclick=r.onfocus=r.onmouseenter=()=>draw(i);
+ for(const v of [e.name,e.start.slice(5,16).replace('T',' '),e.hours_in_window.toFixed(2)])r.insertCell().textContent=v});
+ $('#next').disabled=data.source==='sample'||!(data.next_offset>offset&&data.next_offset<data.total_matching_events);
+ $('#prev').disabled=!historyOffsets.length;$('#pager').style.display=data.source==='sample'?'none':'flex';
+ $('#err').textContent='';$('#results').hidden=false;draw(0)
+ }catch(e){$('#err').textContent=e.message+' Choose Saved sample to view offline data.'}finally{$('#mode').disabled=false}
+}
+$('#next').onclick=()=>{historyOffsets.push(data.offset);load(data.next_offset)};
+$('#prev').onclick=()=>load(historyOffsets.pop());$('#mode').onchange=()=>{historyOffsets=[];load(0)};
+if(location.hash==='#database') $('#mode').value='database';
+load(0);
+</script></html>

@@ -1,0 +1,10 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+httpx==0.28.1
+python-dotenv==1.2.2
+psycopg[binary]==3.3.10
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+scikit-learn==1.8.0
+xgboost-cpu==3.0.4
