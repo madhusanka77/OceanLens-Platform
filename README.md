@@ -1,20 +1,30 @@
-# OceanLens
+![OceanLens • Fishing activity and marine weather in Sri Lanka’s EEZ. The map shows 16 offshore weather locations, with Matara south highlighted.](docs/media/oceanlens.svg)
 
-**Historical fishing activity and marine weather in Sri Lanka’s exclusive economic zone**
+[![CI status](https://github.com/madhusanka77/OceanLens-Platform/actions/workflows/oceanlens.yml/badge.svg?branch=main)](https://github.com/madhusanka77/OceanLens-Platform/actions/workflows/oceanlens.yml) [Try the demo](#try-the-demo) · [Forecast results](#forecast-results) · [Architecture](#architecture) · [API](docs/api.md) · [User guide](docs/guide.md)
 
-[Try the sample](#try-the-sample) · [Architecture](#architecture) · [API guide](docs/api.md) · [Model evaluation](docs/evaluation.md) · [Operations](docs/guide.md) · [Security](SECURITY.md)
+**OceanLens** maps apparent fishing activity in Sri Lanka’s exclusive economic zone (EEZ). Select an area to see which vessels recorded the most apparent fishing hours, compare daily activity with wave height and wind, or test how well yesterday’s activity predicts today’s total.
 
-OceanLens lets you select an area on a map, see which vessels account for the most apparent fishing hours there, and compare daily activity with offshore weather. The same local database supports a separate question. How much better can a model estimate tomorrow’s total activity than simply reusing today’s value?
+| [Fishing overview](docs/media/overview.png) | [Marine weather](docs/media/weather.png) |
+|:---:|:---:|
+| [![Ten sample events on the activity map, daily fishing hours and vessel rankings](docs/media/overview.png)](docs/media/overview.png) | [![Wave height at Matara south alongside nearby fishing hours](docs/media/weather.png)](docs/media/weather.png) |
 
-![OceanLens showing ten sample events on a map around Sri Lanka, daily activity and vessel rankings](docs/media/overview.png)
+[Powered by Global Fishing Watch.](https://globalfishingwatch.org/) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · Weather from [Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-*The bundled sample contains the first 10 of 2,543 matching events in January 2025. Its 31.73 hours cover only those records. Days without sample records have unknown activity.* [Powered by Global Fishing Watch.](https://globalfishingwatch.org/) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
+## Try the demo
 
-## Try the sample
+The demo runs locally with **Python 3.11 or 3.12**. It includes the compiled dashboard, a fishing sample and daily weather estimates for 16 offshore locations in 2025. You only need an internet connection to download the project and install dependencies. The demo runs without Docker, Node.js or an API key.
 
-With Python 3.11 or 3.12 installed, double-click **Start.cmd** on Windows. It creates a virtual environment, installs dependencies and opens the local dashboard. Internet access is needed for the initial package installation. The sample runs without a provider token, Docker or a database.
+[Download the ZIP](https://github.com/madhusanka77/OceanLens-Platform/archive/refs/heads/main.zip) and extract it, or clone the repository.
 
-On macOS or Linux, run these commands from the repository root.
+```sh
+git clone https://github.com/madhusanka77/OceanLens-Platform.git
+cd OceanLens-Platform
+```
+
+**Windows** · Double-click `Start.cmd` in the project folder. It creates a virtual environment, installs the dependencies and opens the dashboard.
+
+<details>
+<summary><strong>macOS and Linux</strong> · Run from the project folder</summary>
 
 ```sh
 python3 -m venv .venv
@@ -23,50 +33,59 @@ python -m pip install -r requirements.txt
 python -m backend.serve
 ```
 
-Open the address printed by the launcher with `/#sample` appended, usually [127.0.0.1:8003/#sample](http://127.0.0.1:8003/#sample). Keep this unauthenticated development server on your computer. Press Ctrl+C to stop it.
-
-1. In **Activity map**, switch between point locations and hotspots. Draw a selection to filter the event list.
-2. Open **Event explorer** and inspect an event that began in December. The January total includes only its overlap with January UTC.
-3. In **Marine weather**, choose an offshore location and compare daily variables. Each location represents a model grid point. The sample has too little fishing coverage to infer a weather effect.
-
-<details>
-<summary>View the Matara south weather comparison</summary>
-
-![Marine weather view with an offshore grid and a wave-height chart](docs/media/weather.png)
-
-Weather estimates from [Open-Meteo](https://open-meteo.com/), aggregated to daily values under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Powered by Global Fishing Watch.](https://globalfishingwatch.org/)
-
 </details>
+
+Open the sample URL printed in the terminal, usually [127.0.0.1:8003/#sample](http://127.0.0.1:8003/#sample). This development server has no login. Keep it on your computer and press **Ctrl+C** to stop it.
+
+### Explore January 2025
+
+1. **Overview** shows 10 events and **31.73 event hours**. These are the first 10 of 2,543 matching events. Days without sample records have unknown activity.
+2. **Event explorer** shows an event that started on December 31. Only the hours after midnight UTC count toward January. Use **Select area** on the activity map to narrow the list.
+3. **Marine weather** → **Matara south** → **Wave height** shows a January average of **1.52 m**. Change the fishing radius to see which events fall nearby. The small sample cannot establish a weather effect.
+
+For monthly trends, seasonal comparisons, vessel rankings and model training, [run the database stack](#run-the-database-stack) and load complete months.
+
+## Forecast results
+
+How much does a model improve on simply repeating yesterday’s total? In a **90-day historical test** from January through March 2026, the validation-selected ensemble reduced mean absolute error by **4.02 event hours per day (3.4%)**.
+
+| One-day estimate | Mean absolute error | Root mean squared error |
+| --- | ---: | ---: |
+| Previous day | 118.58 h | 143.85 h |
+| **Selected ensemble** | **114.56 h** | **140.30 h** |
+| XGBoost, depth 2, predicting change | 111.64 h | 137.39 h |
+
+The ensemble averaged the previous day’s total and a Random Forest estimate. XGBoost scored better on the test quarter, but model selection had already finished. The ensemble’s 80% prediction intervals covered **75.6%** of observed days.
+
+These results come from a separate local archive. Reproducing them requires authorized historical data for January 2025 through March 2026. The test measures apparent fishing hours across vessels. It cannot predict fish abundance or catch.
+
+[Evaluation method and limitations](docs/evaluation.md) · [Walk-forward validation](docs/guide.md#evaluation-design) · [Hotspot analysis](docs/guide.md#optimization)
 
 ## Architecture
 
-![Local browser to Nginx and FastAPI, with optional provider calls, PostGIS, bundled files and local model reports](docs/architecture.svg)
+![The browser connects through Nginx to FastAPI, which reads local data, manages PostGIS snapshots and runs model jobs.](docs/architecture.svg)
 
-| Layer | Implementation |
+| Component | Role |
 | --- | --- |
-| Dashboard | React, TypeScript, Vite and MapLibre GL JS. The browser filters events, draws charts and generates CSV and PDF exports. |
-| API | FastAPI validates time windows and paginated responses. One worker coordinates sync and model jobs. |
-| Storage | PostgreSQL 16 and PostGIS store monthly snapshots and indexed event points. A refresh commits one complete month at a time. |
-| Analysis | Python, pandas, scikit-learn and XGBoost support one-day estimates, comparison with baselines and hotspot evaluation. |
-| Delivery | Docker Compose, Nginx and GitHub Actions. The stack serves prebuilt assets and keeps provider credentials on the server. |
+| [React, TypeScript and MapLibre GL JS](frontend/src) | Explore points, clusters, heatmaps and hotspots. Export filtered data as CSV or a PDF report. |
+| [FastAPI](backend/main.py) | Validate date ranges, paginate events and coordinate data sync and model jobs. |
+| [PostgreSQL 16 and PostGIS](backend/schema.sql) | Index event locations and replace one complete monthly snapshot per transaction. |
+| [pandas, scikit-learn and XGBoost](backend/tuning.py) | Compare one-day estimates with baselines and evaluate the top five offshore cells. |
+| [Docker Compose and Nginx](compose.stack.yaml) | Serve the compiled dashboard locally and keep provider credentials on the server. |
 
 ### Run the database stack
 
-Use Python 3.11+ and Docker Compose v2 with Linux x86-64 containers. Run **Start-Stack.cmd** on Windows or `python -m deploy.stack start` from the project root. Open the printed loopback address, normally [127.0.0.1:8090](http://127.0.0.1:8090). Find the generated local credentials in `.oceanlens-private/login.txt`.
+Use Python 3.11+ and Docker Compose v2 with Linux x86-64 containers. On Windows, run `Start-Stack.cmd`. On other systems, run `python -m deploy.stack start` from the project root.
 
-A fresh stack has no saved months. Choose **Saved sample** to explore the interface. **Database** mode reads snapshots from your Docker volume. Full-year analytics and ML require complete saved months. Before using **Sync data** or live queries, check [account eligibility and data use](SECURITY.md#provider-access). The application makes no fishing API request on stack startup.
+Open the printed address, normally [127.0.0.1:8090](http://127.0.0.1:8090). The launcher stores local credentials in `.oceanlens-private/login.txt`. Keep that file private. The stack uses local HTTP and should stay on your computer.
 
-Run **Stack-Status.cmd** for readiness and month counts. See the [operations guide](docs/guide.md) for backup, recovery and controlled image delivery. The dashboard uses local HTTP. Do not expose it to the internet.
+A new database starts empty. Choose **Saved sample** for a preview. Starting the stack makes no fishing API requests. Review [provider access](SECURITY.md#provider-access) first. For an existing installation, keep its original project folder, credentials and Docker volume together.
 
-## What the models learned
-
-In one historical evaluation over the 90 days of January–March 2026, the validation-selected ensemble reduced daily mean absolute error from **118.58 to 114.56 event hours** against the previous-day baseline. Its 80% intervals covered only 75.6% of observed totals. The [evaluation notes](docs/evaluation.md) explain the comparison, including a candidate with lower test error and the limits of the data.
-
-Those figures come from a separate local archive. The repository includes the small January sample and weather snapshot. Reproducing the full evaluation requires authorized access to the relevant historical months.
+[Setup guide](docs/guide.md#local-stack-on-windows) · [Backups and recovery](docs/guide.md#operation-and-recovery) · [Security](SECURITY.md)
 
 ## Development
 
-Run the following commands from the repository root in an activated Python 3.12 environment with Node 24 available. The Linux dependency list targets x86-64. Windows developers can install `requirements-ml.txt` instead.
+Use an activated Python 3.12 environment and Node.js 24. From the repository root, install the Linux x86-64 dependencies below. On Windows, use `python -m pip install -r requirements-ml.txt` for the first command.
 
 ```sh
 python -m pip install -r deploy/requirements-linux.txt
@@ -79,20 +98,15 @@ python -m unittest -q
 python -m tools.export_api --check
 ```
 
-Vite writes to `backend/web`. Include that build when changing the frontend. The local Dockerfile uses the bundle directly. After staging changes, run `python -m tools.release_check` to check the Git index for common credentials and private files. The [workflow](.github/workflows/oceanlens.yml) also defines a Docker integration test on a disposable GitHub runner. Image publication requires an explicit manual run on main.
+Vite writes to `backend/web`. Include the rebuilt bundle when editing the frontend because Docker uses it directly. After staging changes, run `python -m tools.release_check` to scan the Git index for common credentials and private files.
+
+[GitHub Actions](.github/workflows/oceanlens.yml) tests the dashboard, API and models, then starts a disposable Docker stack to check authentication, database permissions and backup restoration. Publishing images requires a manual run on `main`.
 
 ## Data and credits
 
-[Powered by Global Fishing Watch.](https://globalfishingwatch.org/) The included January 2025 sample trims the first page of `public-global-fishing-events:v5.0` and includes the Sri Lankan EEZ boundary from `public-eez-areas` (8346). The data carry [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) conditions. Event locations are estimates. They cannot establish vessel routes, catches or legal violations.
+- **Fishing events** · [Powered by Global Fishing Watch.](https://globalfishingwatch.org/) The sample contains selected fields from the first page of `public-global-fishing-events:v5.0` under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Event positions are estimates. They cannot establish vessel routes, catches or violations.
+- **Maritime boundary** · The Sri Lankan EEZ comes through Global Fishing Watch’s `public-eez-areas` dataset. The original source is the Flanders Marine Institute (VLIZ), [Marine Regions, MRGID 8346](https://www.marineregions.org/eezdetails.php?mrgid=8346). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Terms of use](https://www.marineregions.org/disclaimer.php).
+- **Marine weather** · OceanLens aggregates [Open-Meteo](https://open-meteo.com/) estimates to daily values under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [weather methods and credits](docs/guide.md#weather-sources-and-optional-rebuild) for the Copernicus and ERA5 sources.
+- **Maps** · The header plots the [16 configured locations](backend/data/locations.json) over simplified Natural Earth coastlines. The dashboard uses NASA Blue Marble imagery via GIBS and Natural Earth coastlines. [Map sources](docs/guide.md#map-imagery) · [Third-party notices](THIRD-PARTY.txt).
 
-[Open-Meteo](https://open-meteo.com/) provided marine and historical weather estimates. The project aggregates these to daily values for 16 sites. [Weather methods and credits](docs/guide.md#weather-sources-and-optional-rebuild) include Copernicus and ERA5 sources. The base map uses NASA Blue Marble imagery via GIBS and Natural Earth coastlines. See [map sources](docs/guide.md#map-imagery) and [third-party notices](THIRD-PARTY.txt).
-
-An independent, non-commercial educational project by **S. Pathum Madhusanka**. Third-party licensing applies to the respective materials. This repository does not grant a separate open-source license for original code.
-
-### Maritime Boundary Attribution
-
-Sri Lanka EEZ (MRGID 8346) data sourced through Global Fishing Watch,
-originally provided by the Flanders Marine Institute (VLIZ).
-
-[Marine Regions](https://www.marineregions.org/eezdetails.php?mrgid=8346)
-· [License and terms](https://www.marineregions.org/disclaimer.php)
+An independent, non-commercial educational project by [S. Pathum Madhusanka](https://github.com/madhusanka77). Third-party licenses apply to their respective materials. This repository does not grant a separate open-source license for the original code.
