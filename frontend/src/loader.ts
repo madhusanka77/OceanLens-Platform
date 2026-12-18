@@ -13,6 +13,16 @@ type Job = {
   message: string
 }
 export async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  if (import.meta.env.MODE === 'demo') {
+    const files: Record<string, string> = {
+      '/api/dashboard?source=sample': '/demo/dashboard.json',
+      '/api/region': '/demo/region.json',
+      '/api/marine': '/demo/marine.json',
+    }
+    if (!Object.hasOwn(files, url) || (options?.method ?? 'GET') !== 'GET')
+      throw Error('This feature requires the local OceanLens stack.')
+    url = files[url]
+  }
   const r = await fetch(url, { cache: 'no-store', ...options })
   const data = await r.json()
   if (!r.ok)

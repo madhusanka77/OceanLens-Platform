@@ -56,6 +56,8 @@ import { Optimization } from './Optimization'
 import { Lab } from './Lab'
 import { InsightsPanel } from './Insights'
 
+const demo = import.meta.env.MODE === 'demo'
+const project = 'https://github.com/madhusanka77/OceanLens-Platform'
 const sections = [
   ['Overview', LayoutDashboard],
   ['Activity map', Map],
@@ -368,7 +370,7 @@ function Results({
 }
 function Dashboard() {
   const marineOptions = useMarineOptions()
-  const [source, setSource] = useState(location.hash === '#sample' ? 'sample' : 'database')
+  const [source, setSource] = useState(demo || location.hash === '#sample' ? 'sample' : 'database')
   const [data, update] = useState<Payload>(),
     [region, setRegion] = useState<number[][][][]>([])
   const [error, fail] = useState(''),
@@ -392,7 +394,7 @@ function Dashboard() {
     checked(-1)
     fail('')
     if (!isDB) {
-      save([])
+      if (!demo) save([])
       return
     }
     request<Month[]>('/api/months', { signal: ctrl.signal })
@@ -512,17 +514,25 @@ function Dashboard() {
           )}
         </nav>
         <div className="bottom">
-          <div className="store">
-            <Database />
-            <select
-              value={source}
-              aria-label="Data source"
-              onChange={(e) => switchTo(e.target.value)}
-            >
-              <option value="database">Database</option>
-              <option value="sample">Saved sample</option>
-            </select>
-          </div>
+          {demo ? (
+            <a href={project} title="View on GitHub" target="_blank" rel="noreferrer">
+              <BookOpen />
+              <span>View on GitHub</span>
+              <ArrowUpRight />
+            </a>
+          ) : (
+            <div className="store">
+              <Database />
+              <select
+                value={source}
+                aria-label="Data source"
+                onChange={(e) => switchTo(e.target.value)}
+              >
+                <option value="database">Database</option>
+                <option value="sample">Saved sample</option>
+              </select>
+            </div>
+          )}
           <button
             title="Data notes"
             onClick={() => {
@@ -533,7 +543,12 @@ function Dashboard() {
             <Info />
             <span>Data notes</span>
           </button>
-          <a href="/docs" title="API docs" target="_blank" rel="noreferrer">
+          <a
+            href={demo ? project + '/blob/main/docs/api.md' : '/docs'}
+            title="API docs"
+            target="_blank"
+            rel="noreferrer"
+          >
             <BookOpen />
             <span>API docs</span>
             <ArrowUpRight />
@@ -702,8 +717,9 @@ function Dashboard() {
               </div>
               {data.partial && (
                 <p className="warning">
-                  Partial sample · Only the first 10 events are included. Dates without sample rows
-                  have no coverage.
+                  {demo
+                    ? 'Interactive demo · Explore 10 sample events. Days without records have no coverage.'
+                    : 'Partial sample · Only the first 10 events are included. Dates without sample rows have no coverage.'}
                 </p>
               )}
               {page === 0 && (
@@ -825,7 +841,11 @@ function Dashboard() {
             NASA Earth Observatory · MODIS Blue Marble, August 2004, with shaded relief and
             bathymetry. Static background from{' '}
             <a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a>. Coastlines from Natural
-            Earth via world-atlas. <a href="/classic">Open Phase 02 with Live API</a>
+            Earth via world-atlas. {demo ? (
+              <a href="/THIRD-PARTY.txt" target="_blank" rel="noreferrer">Credits and licenses</a>
+            ) : (
+              <a href="/classic">Open Phase 02 with Live API</a>
+            )}
           </p>
         </Modal>
       )}

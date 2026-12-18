@@ -83,6 +83,12 @@ A new database starts empty. Choose **Saved sample** for a preview. Starting the
 
 [Setup guide](docs/guide.md#local-stack-on-windows) · [Backups and recovery](docs/guide.md#operation-and-recovery) · [Security](SECURITY.md)
 
+### Host a read-only demo on Vercel
+
+Import this repository with the root directory set to `./`. The settings in [vercel.json](vercel.json) build the dashboard from the January sample and the marine archive. Leave environment variables empty. The public site has no database, sync jobs or model training. Use the local stack for those features.
+
+To preview the same build, run `npm ci` and `npm run build:demo` in `frontend`, then run `python -m http.server 4173 --bind 127.0.0.1 --directory dist`. Open [the preview](http://127.0.0.1:4173/).
+
 ## Development
 
 Use an activated Python 3.12 environment and Node.js 24. From the repository root, install the Linux x86-64 dependencies below. On Windows, use `python -m pip install -r requirements-ml.txt` for the first command.

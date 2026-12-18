@@ -46,3 +46,7 @@ node_modules/
 Thumbs.db
 .pytest_cache/
 .coverage
+
+# Public demo output and local Vercel settings
+frontend/dist/
+.vercel/
